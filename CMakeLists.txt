@@ -847,7 +847,7 @@ if (USE_SQLITE)
   find_package (SQLite3)
 endif ()
 if (SQLite3_FOUND)
-  add_pkgtest (sqlite LIBS SQLite::SQLite3)
+  add_pkgtest (sqlite LIBS SQLite3::SQLite3)
 endif()
 
 option (USE_SYMENGINE "symengine" ${USE_DEFAULT})
