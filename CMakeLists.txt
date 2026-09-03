@@ -196,6 +196,15 @@ if (CGAL_FOUND)
 endif ()
 
 
+option (USE_COACD "coacd" ${USE_DEFAULT})
+if (USE_COACD)
+  find_package (CoACD CONFIG)
+endif ()
+if (CoACD_FOUND)
+  add_pkgtest (coacd EXT .cxx LIBS CoACD::_coacd)
+endif ()
+
+
 option (USE_CONFUSE "confuse" ${USE_DEFAULT})
 if (USE_CONFUSE)
   find_package (Confuse)
@@ -588,7 +597,14 @@ if (LLVM_FOUND)
     set (LLVM_LIBRARIES "LLVM")
   endif ()
   add_pkgtest (llvm EXT .cxx INCLUDES ${LLVM_INCLUDE_DIRS} LIBS ${LLVM_LIBRARIES})
-  target_compile_definitions (t_llvm PRIVATE ${LLVM_DEFINITIONS})
+  separate_arguments(LLVM_DEFINITIONS_LIST NATIVE_COMMAND "${LLVM_DEFINITIONS}")
+  # LLVM_DEFINITIONS is a string of -D flags; target_compile_definitions expects bare definitions, so strip -D prefix
+  set(LLVM_DEFINITIONS_CLEAN "")
+  foreach(_def IN LISTS LLVM_DEFINITIONS_LIST)
+    string(REGEX REPLACE "^-D" "" _def_clean "${_def}")
+    list(APPEND LLVM_DEFINITIONS_CLEAN "${_def_clean}")
+  endforeach()
+  target_compile_definitions(t_llvm PRIVATE ${LLVM_DEFINITIONS_CLEAN})
   target_include_directories (t_llvm PRIVATE ${LLVM_INCLUDE_DIRS})
 endif ()
 
