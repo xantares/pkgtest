@@ -1004,6 +1004,15 @@ if (SDL2_MIXER_FOUND)
 endif ()
 
 
+option (USE_UNO "uno" ${USE_DEFAULT})
+if (USE_UNO)
+  find_package (Uno 3 CONFIG)
+endif ()
+if (Uno_FOUND)
+  add_pkgtest (uno LIBS Uno::uno m)
+endif ()
+
+
 option (USE_VORBIS "vorbis" ${USE_DEFAULT})
 if (USE_VORBIS)
   find_package (Vorbis)
