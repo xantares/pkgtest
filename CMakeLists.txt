@@ -669,6 +669,11 @@ if (USE_MUMPS)
 endif ()
 if (MUMPS_FOUND)
   add_pkgtest (mumps INCLUDES ${MUMPS_INCLUDE_DIRS} LIBS ${MUMPS_LIBRARIES})
+  if (USE_FORTRAN)
+    # MUMPS libraries are Fortran (static): link with the Fortran driver
+    # so the Fortran runtime (e.g. libgfortran) is added automatically.
+    set_target_properties (t_mumps PROPERTIES LINKER_LANGUAGE Fortran)
+  endif ()
 endif ()
 
 
@@ -894,15 +899,6 @@ if (Qhull_FOUND)
 endif()
 
 
-option (USE_QSCINTILLA "qscintilla" ${USE_DEFAULT})
-if (USE_QSCINTILLA)
-  find_package (QScintilla)
-endif ()
-if (QSCINTILLA_FOUND AND QT4_FOUND)
-  add_pkgtest (qscintilla EXT .cxx INCLUDES ${QT4_INCLUDE_DIRS};${QSCINTILLA_INCLUDE_DIRS} LIBS ${QT4_LIBRARIES};${QSCINTILLA_LIBRARIES})
-endif ()
-
-
 option (USE_QT5 "qt5" ${USE_DEFAULT})
 if (USE_QT5)
   find_package (Qt5Widgets NO_MODULE)
@@ -921,13 +917,12 @@ if (Qt6Widgets_FOUND)
 endif ()
 
 
-
 option (USE_QWT "qwt" ${USE_DEFAULT})
 if (USE_QWT)
   find_package (Qwt 6)
 endif ()
-if (QWT_FOUND AND Qt5Widgets_FOUND)
-  add_pkgtest (qwt EXT .cxx INCLUDES ${Qt5Widgets_INCLUDE_DIRS};${QWT_INCLUDE_DIRS} LIBS ${Qt5Widgets_LIBRARIES};${QWT_LIBRARIES})
+if (QWT_FOUND AND Qt6Widgets_FOUND)
+  add_pkgtest (qwt EXT .cxx INCLUDES ${Qt6Widgets_INCLUDE_DIRS};${QWT_INCLUDE_DIRS} LIBS ${Qt6Widgets_LIBRARIES};${QWT_LIBRARIES})
 endif ()
 
 
