@@ -19,6 +19,7 @@
  *   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.             *
  ***************************************************************************/
 
+#include <cmath>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -27,10 +28,11 @@
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/algorithms/essentialGraph.h>
 #include <agrum/BN/inference/lazyPropagation.h>
-#include <agrum/tools/multidim/potential.h>
-#include <agrum/tools/variables/discretizedVariable.h>
-#include <agrum/tools/variables/labelizedVariable.h>
-#include <agrum/tools/variables/rangeVariable.h>
+#include <agrum/base/multidim/instantiation.h>
+#include <agrum/base/multidim/tensor.h>
+#include <agrum/base/variables/discretizedVariable.h>
+#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 
 #define TS_ASSERT_EQUALS(x, y) { if (x != y) { std::ostringstream oss; oss << "got: " << x << " expected: " << y; throw std::invalid_argument(oss.str()); } }
 
@@ -98,25 +100,73 @@ static void test_order()
   bn.add(gum::RangeVariable("G", "G", 0, 3));
   bn.addArc("A", "G");
   bn.generateCPTs();
-  for (int i = 0; i  < 30; ++i)
+
+  // Set deterministic CPTs (generateCPTs() alone would fill them randomly).
+  // Entries are addressed through an Instantiation read by variable name, so
+  // this does not depend on the (unspecified) order of a tensor's variables.
+  //   P(A)        = {0.3, 0.7}
+  //   P(G|A=0)    = {0.1, 0.2, 0.3, 0.4}
+  //   P(G|A=1)    = {0.4, 0.3, 0.2, 0.1}
+  {
+    const auto& cptA = bn.cpt("A");
+    gum::Instantiation inst(cptA);
+    for (inst.setFirst(); !inst.end(); inst.inc())
+      cptA.set(inst, inst.val("A") == 0 ? 0.3 : 0.7);
+  }
+  {
+    const auto& cptG = bn.cpt("G");
+    const double p[2][4] = {{0.1, 0.2, 0.3, 0.4}, {0.4, 0.3, 0.2, 0.1}};
+    gum::Instantiation inst(cptG);
+    for (inst.setFirst(); !inst.end(); inst.inc())
+      cptG.set(inst, p[inst.val("A")][inst.val("G")]);
+  }
+
+  // With evidence G=1: P(G=1) = 0.3*0.2 + 0.7*0.3 = 0.27, so
+  // P(A=0|G=1) = 0.06/0.27 = 2/9. The joint-posterior tensor over the
+  // NodeSet {0,1} may order its variables either way round, hence the check
+  // goes through the named marginal posterior("A") instead of raw positions.
+  const double expected = 0.3 * 0.2 / (0.3 * 0.2 + 0.7 * 0.3);
+  for (int i = 0; i < 30; ++i)
   {
     gum::LazyPropagation<double> ie(&bn);
     ie.addJointTarget({0, 1});
     ie.addEvidence("G", 1);
     ie.makeInference();
-    std::cout << ie.jointPosterior({0, 1})<<std::endl;
+
+    const auto& post = ie.posterior("A");
+    gum::Instantiation inst(post);
+    double pA0 = -1.0;
+    for (inst.setFirst(); !inst.end(); inst.inc())
+      if (inst.val("A") == 0)
+        pA0 = post.get(inst);
+
+    if (std::abs(pA0 - expected) > 1e-6)
+    {
+      std::ostringstream oss;
+      oss << "P(A=0|G=1): got " << pA0 << " expected " << expected;
+      throw std::invalid_argument(oss.str());
+    }
   }
+  std::cout << "P(A=0|G=1) = " << expected << " (checked over 30 inferences)" << std::endl;
 }
 
 int main()
 {
-  //EssentialGraphTestSuite egts;
-  //egts.testChain();
-  //egts.testVstructure();
-  //egts.testCaseD();
-  //egts.testNotebook1();
-  //egts.testNotebook2();
-  //egts.testNotebook3();
-  test_order();
+  try
+  {
+    EssentialGraphTestSuite egts;
+    egts.testChain();
+    egts.testVstructure();
+    egts.testCaseD();
+    egts.testNotebook1();
+    egts.testNotebook2();
+    egts.testNotebook3();
+    test_order();
+  }
+  catch (const std::exception& e)
+  {
+    std::cerr << "FAIL: " << e.what() << std::endl;
+    return 1;
+  }
   return 0;
 }

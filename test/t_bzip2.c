@@ -1,9 +1,7 @@
 #include <stdio.h>
 #include "bzlib.h"
 
-int main(argc, argv)
-    int argc;
-    char *argv[];
+int main(void)
 {
     const char * version = BZ2_bzlibVersion();
     printf("version: %s\n", version);

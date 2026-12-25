@@ -60,7 +60,7 @@ int main(int, char *[])
   textActor->SetPosition2 ( 10, 40 );
   textActor->GetTextProperty()->SetFontSize ( 24 );
   textActor->GetTextProperty()->SetColor ( 1.0, 0.0, 0.0 );
-  renderer->AddActor2D ( textActor ); 
+  renderer->AddActor ( textActor );
   // Render and interact
   renderWindow->Render();
   renderWindowInteractor->Start();

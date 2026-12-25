@@ -2,7 +2,6 @@
 
 #include <QGuiApplication>
 #include <QDebug>
-#include <QOpenGLContext>
 #include <QWindow>
 #include <QOpenGLWidget>
 #include <QOpenGLShaderProgram>

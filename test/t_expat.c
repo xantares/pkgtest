@@ -11,9 +11,18 @@
  * outline on standard output.
  */
 
+#include <inttypes.h>
 #include <string.h>
 #include <stdio.h>
 #include "expat.h"
+
+/* XML_GetCurrentLineNumber64 was added in Expat 2.9.0; older releases
+ * (e.g. MinGW's 2.7.x) only provide XML_GetCurrentLineNumber. */
+#if defined(XML_MAJOR_VERSION) && (XML_MAJOR_VERSION > 2 || (XML_MAJOR_VERSION == 2 && XML_MINOR_VERSION >= 9))
+#  define EXPAT_LINE_NUMBER(p) XML_GetCurrentLineNumber64(p)
+#else
+#  define EXPAT_LINE_NUMBER(p) XML_GetCurrentLineNumber(p)
+#endif
 
 #define BUFFSIZE	8192
 
@@ -60,8 +69,8 @@ main(int argc, char **argv) {
     int len = strlen(Buff);
 
     if (! XML_Parse(p, Buff, len, done)) {
-      fprintf(stderr, "Parse error at line %ld:\n%s\n",
-	      XML_GetCurrentLineNumber(p),
+      fprintf(stderr, "Parse error at line %" PRIu64 ":\n%s\n",
+	      (uint64_t)EXPAT_LINE_NUMBER(p),
 	      XML_ErrorString(XML_GetErrorCode(p)));
       exit(-1);
     }

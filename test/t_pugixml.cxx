@@ -21,7 +21,7 @@ int
 main(void)
 {
 	xml::xml_document doc;
-	doc.load(str_xml.c_str());
+	doc.load_string(str_xml.c_str());
 	cout << doc.child("html").child("body").child("p").first_child()
 		.value() << '\n';
 

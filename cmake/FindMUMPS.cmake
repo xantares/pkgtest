@@ -69,27 +69,26 @@ if (SCOTCH_LIBRARY)
   list(APPEND MUMPS_LIBRARIES ${SCOTCH_LIBRARY} ${SCOTCH_ERR_LIBRARY})
 endif ()
 
-if (SCALAPACK_LIBRARY)
-  list(APPEND MUMPS_LIBRARIES ${SCALAPACK_LIBRARY})
-endif ()
-
-find_package(MPI)
-if (MPI_FOUND)
- list(APPEND MUMPS_LIBRARIES MPI::MPI_Fortran)
+# Sequential MUMPS ships libmpiseq, a sequential MPI stub which also
+# provides the BLACS/ScaLAPACK routines used by the root factorization.
+# Prefer it when present: neither real MPI nor ScaLAPACK is needed then.
+find_path(MUMPS_MPISEQ_INCLUDE_DIR
+  NAMES mpi.h PATH_SUFFIXES MUMPS mumps_seq
+)
+find_library(MUMPS_MPISEQ_LIBRARY
+  NAMES mpiseq
+)
+if (MUMPS_MPISEQ_INCLUDE_DIR AND MUMPS_MPISEQ_LIBRARY)
+  list(PREPEND MUMPS_INCLUDE_DIRS ${MUMPS_MPISEQ_INCLUDE_DIR})
+  list(APPEND MUMPS_LIBRARIES ${MUMPS_MPISEQ_LIBRARY} ${CMAKE_Fortran_IMPLICIT_LINK_LIBRARIES})
 else ()
-
-  find_path(MUMPS_MPISEQ_INCLUDE_DIR
-    NAMES mpi.h PATH_SUFFIXES MUMPS mumps_seq
-  )
-  if (MUMPS_MPISEQ_INCLUDE_DIR)
-    list(APPEND MUMPS_INCLUDE_DIRS ${MUMPS_MPISEQ_INCLUDE_DIR})
+  if (SCALAPACK_LIBRARY)
+    list(APPEND MUMPS_LIBRARIES ${SCALAPACK_LIBRARY})
   endif ()
 
-  find_library(MUMPS_MPISEQ_LIBRARY
-    NAMES mpiseq
-  )
-  if (MUMPS_MPISEQ_LIBRARY)
-    list(APPEND MUMPS_LIBRARIES ${MUMPS_MPISEQ_LIBRARY} ${CMAKE_Fortran_IMPLICIT_LINK_LIBRARIES})
+  find_package(MPI)
+  if (MPI_FOUND)
+    list(APPEND MUMPS_LIBRARIES MPI::MPI_Fortran)
   endif ()
 endif ()
 

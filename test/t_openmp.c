@@ -57,7 +57,7 @@ int main (int argc, char *argv[]) {
     tid = omp_get_thread_num();
 
     /* The master thread checks how many there are */
-#pragma omp master
+#pragma omp masked
     {
       nthreads = omp_get_num_threads();
       printf("Number of threads = %d\n", nthreads);
