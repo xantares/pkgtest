@@ -931,6 +931,15 @@ if (QWT_FOUND AND Qt5Widgets_FOUND)
 endif ()
 
 
+option (USE_SCIP "scip" ${USE_DEFAULT})
+if (USE_SCIP)
+  find_package (SCIP CONFIG)
+endif ()
+if (SCIP_FOUND)
+  add_pkgtest (scip LIBS libscip)
+endif ()
+
+
 option (USE_SDL "sdl" ${USE_DEFAULT})
 if (USE_SDL)
   find_package (SDL)
